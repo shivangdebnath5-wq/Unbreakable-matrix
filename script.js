@@ -42,7 +42,7 @@ const cv = $('#rain'), cx = cv.getContext('2d'); let drops = [];
 function size(){ cv.width = innerWidth; cv.height = innerHeight; drops = Array.from({length:Math.ceil(innerWidth/18)}, () => Math.random()*40); }
 addEventListener('resize', size); size();
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
-  cx.fillStyle = 'rgba(16,7,12,.18)'; cx.fillRect(0,0,cv.width,cv.height); cx.fillStyle = '#FF315F'; cx.font = '15px monospace';
+  cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.18)'; cx.fillRect(0,0,cv.width,cv.height); cx.globalCompositeOperation = 'source-over'; cx.fillStyle = '#FF315F'; cx.font = '15px monospace';
   drops.forEach((y,i) => { cx.fillText('0123456789[]×+='[Math.random()*15|0], i*18, y*18); drops[i] = y*18 > cv.height && Math.random() > .97 ? 0 : y+1; });
 }, 160);
 
@@ -81,12 +81,12 @@ function showQuestion(){
   // Workstation: monitor on top, keyboard below it, challenge console in front of the desk
   app.innerHTML = `<ol class="levels">${nav}</ol>
    <div class="monitor terminal"><div class="screen">
-     <div class="threat"><div class="alarm" id="alarm">⚠ SYSTEM HACKED</div><p id="note">Unauthorized access to protected devices</p>
+     <div class="threat"><div class="tri" aria-hidden="true"><span>!</span></div><div class="alarm" id="alarm">⚠ SYSTEM HACKED</div><p id="note">Unauthorized access to protected devices</p>
        <div>Protocol MATRIX-0${level+1} | Authentication: <span id="auth"></span></div>
        <p class="bad" id="hack"></p><p id="dev"></p></div>
      <div class="log"></div></div>
      <div class="chin"><i></i><i></i><i></i><span></span></div></div>
-   <div class="stand"></div><div class="keyboard" aria-hidden="true">${'<b></b>'.repeat(42)}<b class="space"></b></div>
+   <div class="stand"></div><div class="desk" aria-hidden="true"><div class="pod"><i></i><i></i><i></i><em></em><em></em><span>PWR 87%</span></div><div class="keyboard">${'<b></b>'.repeat(42)}<b class="space"></b></div><div class="pod"><em></em><em></em><i></i><i></i><i></i><span>LINK LOCK</span></div></div>
    <section class="panel console"><div>
      <h2>Level 0${level+1}: ${L.title}</h2><p>${L.attack} ${L.brief}</p>
      <progress max="10" value="${level*2+num}"></progress> Question ${level*2+num+1} of 10
@@ -176,5 +176,44 @@ const back = document.createElement('div'); back.id = 'back'; back.setAttribute(
 back.innerHTML = [[[2,5,7],[1,4,9]], [[3,8],[6,1]], [[1,2],[3,4]], [[5,0],[0,5]]].map(M).join('');
 document.body.prepend(back);
 setInterval(() => { const n = back.querySelectorAll('.matrix span'); n[Math.random()*n.length|0].textContent = Math.random()*10|0; }, 2500);
+
+// ---------- Alien-tech laboratory scenery ----------
+const many = (n, f) => Array.from({length:n}, (_, i) => f(i)).join('');
+const box = (x,y,w,h,c='#260914') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}" stroke="#35101F" stroke-width="3"/>`;
+const ring = (r,d='') => `<circle cx="1465" cy="270" r="${r}" fill="none" stroke="#9F1239" stroke-width="7" stroke-dasharray="${d}"/>`;
+const label = (x,y,t) => `<text x="${x}" y="${y}" fill="#FF8DAA" font="12px monospace" font-size="13">${t}</text>`;
+const rack = x => box(x,540,170,330) + many(9, i => box(x+12,555+i*34,146,26,'#190811') +
+  `<circle class="blink" style="animation-delay:${i*.7}s" cx="${x+28}" cy="${568+i*34}" r="4" fill="#FF315F"/>` + label(x+50,573+i*34,'1011 0'+i+'A7'));
+const lab = document.createElement('div'); lab.id = 'lab'; lab.setAttribute('aria-hidden','true');
+lab.innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="none">
+ <rect width="1600" height="900" fill="#10070C"/>
+ ${many(8, i => box(i*200+4,70,192,660,'#190811'))}
+ <path d="M0 40H1600M0 72H1600" stroke="#35101F" stroke-width="14"/>
+ ${many(16, i => `<path d="M${i*100} 40l50 32 50-32" fill="none" stroke="#35101F" stroke-width="6"/>`)}
+ <path d="M0 110H250Q290 110 290 160V760M1600 120H1360Q1320 120 1320 170V760" fill="none" stroke="#35101F" stroke-width="26"/>
+ <path class="pulse" d="M290 300v90M1320 470v90M60 40H220M1380 40h160" stroke="#FF315F" stroke-width="6"/>
+ <path d="M320 0q90 150 200 40M1080 40q120 130 220-40" fill="none" stroke="#35101F" stroke-width="7"/>
+ <rect y="730" width="1600" height="170" fill="#190811"/>
+ ${many(17, i => `<path d="M${i*100} 730L${(i*100-800)*1.8+800} 900" stroke="#35101F" stroke-width="3"/>`)}
+ <path d="M0 732H1600M0 790H1600M0 865H1600" stroke="#35101F" stroke-width="3"/>
+ <!-- vacuum chamber -->
+ ${box(45,130,190,30,'#35101F')}${box(45,430,190,34,'#35101F')}
+ <rect x="62" y="160" width="156" height="270" fill="#FF315F14" stroke="#FF8DAA" stroke-width="3"/>
+ <path d="M80 165v260M200 165v260" stroke="#FF8DAA55" stroke-width="5"/>
+ <rect class="sweep" x="66" y="170" width="148" height="7" fill="#FF315F"/>
+ <ellipse cx="140" cy="160" rx="80" ry="12" fill="none" stroke="#FF315F" stroke-width="4"/>
+ ${label(75,453,'⚠ VACUUM CHAMBER')}
+ <!-- energy core -->
+ <circle cx="1465" cy="270" r="130" fill="#260914" stroke="#35101F" stroke-width="16"/>
+ <circle class="pulse" cx="1465" cy="270" r="46" fill="#FF315F"/><circle cx="1465" cy="270" r="20" fill="#FF8DAA"/>
+ <g class="spin">${ring(70,'60 26')}</g><g class="spin back">${ring(98,'110 40')}</g>${ring(116,'6 14')}
+ ${label(1405,428,'⚠ ENERGY CORE')}
+ <!-- hatches, vents, racks -->
+ ${[290,1320].map(x => `<circle cx="${x}" cy="660" r="34" fill="#260914" stroke="#9F1239" stroke-width="6"/><path d="M${x-22} 660h44M${x} 638v44" stroke="#35101F" stroke-width="7"/>`).join('')}
+ ${many(5, i => `<path d="M350 ${90+i*9}h90M1160 ${90+i*9}h90" stroke="#35101F" stroke-width="4"/>`)}
+ ${rack(30)}${rack(1400)}
+ ${[250,1350].map((x,i) => `<circle class="steam" style="animation-delay:${i*5}s" cx="${x}" cy="200" r="22" fill="#FFF1F5"/>`).join('')}
+</svg>`;
+document.body.prepend(lab);
 
 intro();
