@@ -51,7 +51,7 @@ function intro(){
   reset();
   const lines = [
    '<div class="cursor">&gt;_</div>',
-   '<svg class="hacker" viewBox="0 0 100 100" aria-label="Hooded hacker"><path fill="#4A0D25" stroke="#FF315F" stroke-width="2" d="M10 98Q14 70 30 62Q18 5 50 5T70 62Q86 70 90 98Z"/><path fill="#10070C" d="M34 55Q30 20 50 20T66 55Q50 68 34 55"/><path stroke="#FF8DAA" stroke-width="4" d="M39 40h8M53 40h8"/></svg>',
+   '<div id="boast"></div>',
    '<p class="warn">UNAUTHORIZED ACCESS DETECTED</p>', '<h1>OH NO!</h1>',
    '<h3>A hacker is infiltrating our futuristic phones!</h3>',
    '<p>Quick! Solve the security challenges to protect and secure the devices!</p>',
@@ -59,6 +59,7 @@ function intro(){
    '<button id="start">START MISSION</button>'];
   app.innerHTML = `<section class="intro center">${lines.join('')}</section>`;
   [...$('.intro').children].forEach((el,i) => el.style.animationDelay = i*1.1 + 's');
+  used.clear(); level = 0; talk('#boast', 'cocky', SAY.intro.join(' '));
   $('#start').onclick = () => { beep(600); log('SYSTEM INITIALIZED'); log('UNKNOWN USER DETECTED'); startLevel(); };
 }
 
@@ -67,9 +68,50 @@ function log(text, cls=''){
   logs.push(`<div class="${cls}">[${new Date().toTimeString().slice(0,8)}] ${text}</div>`);
   const box = $('.log'); if (box) { box.innerHTML = logs.slice(-30).join(''); box.scrollTop = box.scrollHeight; }
 }
-function status(auth, cls, hacker, dev){
+function status(auth, cls, mood, line){
   $('#auth').textContent = auth; $('#auth').className = cls;
-  $('#hack').textContent = 'Hacker: ' + hacker; $('#dev').textContent = 'Defender: ' + dev;
+  talk('#hack', mood, line);
+}
+
+// ---------- Hacker personality (edit lines here) ----------
+const SAY = {
+  intro:["HAHA! Was your security system built during a lunch break?", "Five barriers? How adorable. I expected an actual challenge."],
+  // one list per level: his confidence drops as you climb
+  ask:[["Oh, a maths question? Did your team run out of ideas?", "Let’s see if those little matrices can save you.", "I’ve hacked toasters with better security."],
+    ["Come on, defender. Even my calculator is getting impatient.", "Guess the PIN all you like. I already am!", "Tick tock. I’m redecorating your files."],
+    ["Fine, transpose it. Turning things around won’t help... right?", "I’m not worried. This is my relaxed typing.", "Rows, columns, whatever. I totally knew that."],
+    ["Okay, who taught you this? I just want to talk.", "Please get this one wrong. My reputation needs it.", "Take a break! Defenders deserve naps. Long ones."],
+    ["Alright, enough games. I’m taking this system down!", "This is my final attempt. Don’t mess this up for me!", "There’s no way you’re stopping my final breach!"]],
+  wrong:["ACCESS DENIED? Wait, that’s supposed to be MY message!", "Ouch. Even the calculator looked disappointed.", "Are you defending the system or helping me break it?", "Bold choice. Wrong, but very bold.", "I’d clap, but I’m busy hacking."],
+  retry:["One more attempt? Take your time. I’ll just be over here taking your computer.", "Round two! I saved your seat in the Access Denied club.", "Trying again? How heroic. How suspicious."],
+  right:[["Lucky guess. Don’t get too comfortable.", "WHAT?! You actually got that one?", "Enjoy that little victory. I’m not finished!"],
+    ["Ugh! Another security barrier?!", "Who gave you the answers? Was it the calculator?"],
+    ["No no no. That was supposed to confuse you!", "Stop being correct. It’s very rude."],
+    ["My firewall-breaker! You’re breaking my firewall-breaker!", "I practised this evil laugh for nothing!"],
+    ["NOT the final level too! Mum, they’re doing maths at me!", "Please stop. I only have one plan and this is it."]],
+  level:["Fine. You survived that one. But don’t start celebrating.", "Interesting... someone actually knows their matrices.", "Your security is getting annoying. VERY annoying.", "I’m not sweating. My keyboard is just... humid."],
+  win:["NOOO! HOW DID YOU EVEN DO THAT?!", "Defeated by a bunch of matrices?! You’ve got to be kidding me!", "I’ll be back... probably after I study mathematics."]
+};
+let used = new Set(), typing;
+function pick(list){
+  let fresh = list.filter(t => !used.has(t));
+  if (!fresh.length) { list.forEach(t => used.delete(t)); fresh = list; }
+  const t = fresh[Math.random()*fresh.length|0]; used.add(t); return t;
+}
+const FACES = { // eyes, mouth
+  cocky:['M32 42l12 3M68 42l-12 3', 'M38 57q14 9 26-4'],
+  amused:['M32 45q6-8 12 0M56 45q6-8 12 0', 'M36 54h28q-14 20-28 0'],
+  shocked:['M38 39v9M62 39v9', 'M44 58a6 7 0 1 0 12 0a6 7 0 1 0-12 0'],
+  annoyed:['M31 39l13 7M69 39l-13 7', 'M39 61q11-8 22 0'],
+  defeated:['M33 39l10 10M43 39l-10 10M57 39l10 10M67 39l-10 10', 'M36 63q7-8 14 0t14 0']
+};
+const hacker = (mood, sweat) => `<div class="villain ${mood}"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#4A0D25" stroke="#FF315F" stroke-width="3" d="M6 98Q12 72 28 66Q14 6 50 5T72 66Q88 72 94 98Z"/><ellipse cx="50" cy="48" rx="26" ry="27" fill="#10070C"/><g fill="none" stroke="#FF8DAA" stroke-width="4" stroke-linecap="round"><path d="${FACES[mood][0]}"/><path d="${FACES[mood][1]}"/></g>${sweat ? '<path fill="#FFF1F5" d="M76 24q10 14 0 16t0-16"/>' : ''}</svg><p class="bubble"><span class="typed" aria-hidden="true"></span><span class="sr" role="status"></span></p></div>`;
+function talk(root, mood, text){
+  const box = $(root); box.innerHTML = hacker(mood, level >= 3 || mood === 'defeated');
+  const out = box.querySelector('.typed'); box.querySelector('.sr').textContent = 'Hacker: ' + text;
+  clearInterval(typing);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = text; return; }
+  let i = 0; typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 18);
 }
 
 // ---------- Gameplay ----------
@@ -83,7 +125,7 @@ function showQuestion(){
    <div class="monitor terminal"><div class="screen">
      <div class="threat"><div class="tri" aria-hidden="true"><span>!</span></div><div class="alarm" id="alarm">⚠ SYSTEM HACKED</div><p id="note">Unauthorized access to protected devices</p>
        <div>Protocol MATRIX-0${level+1} | Authentication: <span id="auth"></span></div>
-       <p class="bad" id="hack"></p><p id="dev"></p></div>
+       <div id="hack"></div></div>
      <div class="log"></div></div>
      <div class="chin"><i></i><i></i><i></i><span></span></div></div>
    <div class="stand"></div><div class="desk" aria-hidden="true"><div class="pod"><i></i><i></i><i></i><em></em><em></em><span>PWR 87%</span></div><div class="keyboard">${'<b></b>'.repeat(42)}<b class="space"></b></div><div class="pod"><em></em><em></em><i></i><i></i><i></i><span>LINK LOCK</span></div></div>
@@ -101,7 +143,7 @@ function showQuestion(){
      <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd><span class="lcd">${o}</span></button>`).join('')}
      <button id="submit" disabled>Submit Answer</button></div></section>`;
   log($('.log') ? `QUESTION ${level*2+num+1} LOADED` : '');
-  status('PENDING', '', L.taunt, 'Not so fast. Our matrix protocol is online.');
+  status('PENDING', '', level < 2 ? 'cocky' : 'annoyed', pick(record[level][num].retries ? SAY.retry : SAY.ask[level]));
   log('MATRIX PROTOCOL ACTIVATED'); log('AUTHENTICATION PENDING...');
   document.querySelectorAll('.option').forEach(b => b.onclick = () => {
     if (locked) return; chosen = +b.dataset.i;
@@ -124,15 +166,15 @@ function submit(){
     $('#alarm').textContent = 'ACCESS GRANTED ✓'; $('#note').textContent = 'Security barrier activated';
     r.done = true; beep(880); opts[chosen].classList.add('right'); term.classList.add('success');
     $('#feedback').innerHTML = '<h3 class="ok">ACCESS GRANTED ✓</h3><p>AUTHENTICATION VERIFIED ✓<br>SECURITY BARRIER ACTIVATED<br>Great defending!</p>';
-    status('VERIFIED', 'ok', 'Wait... another security barrier?', 'Your attempt has been blocked!');
+    status('VERIFIED', 'ok', level < 2 ? 'shocked' : 'annoyed', pick(SAY.right[level]));
     log('ANSWER CORRECT. BARRIER ACTIVATED', 'ok');
-    setTimeout(next, 1500);
+    setTimeout(next, 2400);
   } else {
     $('#alarm').textContent = 'ACCESS DENIED ✕'; $('#note').textContent = 'Caution: incorrect response';
     beep(180); opts[chosen].classList.add('wrong'); opts[Q.answer].classList.add('right'); term.classList.add('denied');
     $('#feedback').innerHTML = `<h3 class="bad">ACCESS DENIED ✕</h3><p>INCORRECT RESPONSE</p>
      <p><b>CORRECT ANSWER: ${'ABCD'[Q.answer]}</b> — ${Q.options[Q.answer]}</p><p><b>EXPLANATION:</b> ${Q.why}</p><button id="retry">TRY AGAIN</button>`;
-    status('DENIED', 'bad', 'Ha! A gap in your defence!', 'Read the clue and try again.');
+    status('DENIED', 'bad', 'amused', pick(SAY.wrong));
     log('ANSWER INCORRECT. ACCESS DENIED', 'bad');
     $('#retry').onclick = () => { r.retries++; showQuestion(); };
   }
@@ -143,17 +185,18 @@ function next(){
     app.classList.add('fade'); setTimeout(() => { num = 1; showQuestion(); app.classList.remove('fade'); }, 450); return; }
   log(`LEVEL 0${level+1} COMPLETED`, 'ok');
   if (level === 4) return victory();
-  overlay.innerHTML = `<div class="shield">✓</div><h2>LEVEL 0${level+1} COMPLETED</h2><p>${LEVELS[level].title} blocked. Security restored.</p>`;
+  overlay.innerHTML = `<div class="shield">✓</div><h2>LEVEL 0${level+1} COMPLETED</h2><p>${LEVELS[level].title} blocked. Security restored.</p><div id="rant"></div>`;
   overlay.hidden = false;
-  setTimeout(() => { overlay.hidden = true; level++; startLevel(); }, 2000);
+  talk('#rant', 'annoyed', SAY.level[level]);
+  setTimeout(() => { overlay.hidden = true; level++; startLevel(); }, 3000);
 }
 
 // ---------- Ending and analytics ----------
 function victory(){
   overlay.innerHTML = `<div class="shield">🛡️✓</div><h1>ALL DEVICES SECURED</h1><h2 class="ok">SYSTEM SECURED ✓<br>MISSION COMPLETED</h2>
-   <p class="bad">Hacker: “Okay... I admit it. Your matrix security system is stronger than I expected!”</p>
-   <p>Developer: “All five security barriers activated. The devices are now protected!”</p><button id="report">View performance report</button>`;
+   <div id="rant"></div><button id="report">View performance report</button>`;
   overlay.hidden = false; beep(990);
+  talk('#rant', 'defeated', SAY.win.join(' '));
   $('#report').onclick = () => { overlay.hidden = true; dashboard(); };
 }
 
