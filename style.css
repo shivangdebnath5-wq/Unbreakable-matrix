@@ -214,3 +214,21 @@ main{max-width:1240px;padding:6px 40px}
 #feedback .matrix{font-size:12px;line-height:1.15}
 #retry{padding:4px 16px}
 }
+
+/* ===== Hacker character ===== */
+.villain{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px auto 0;max-width:520px;text-align:left}
+.villain svg{width:clamp(52px,9dvh,76px);flex:none;animation:smug 3s ease-in-out infinite}
+.bubble{position:relative;flex:1;min-height:3.6em;margin:0!important;padding:6px 10px;border-radius:12px;background:#FFF1F5;color:#260914;font:600 13px/1.35 "Segoe UI",system-ui,sans-serif;display:flex;align-items:center}
+.bubble::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right:8px solid #FFF1F5}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.villain.amused svg{animation:laugh .35s 5}
+.villain.shocked svg{animation:jump .6s}
+.villain.annoyed svg{animation:fume .25s 6}
+.villain.defeated svg{animation:slump 1.2s forwards}
+#overlay .villain,.intro .villain{width:min(520px,90vw);margin:10px auto}
+@keyframes smug{50%{transform:rotate(-5deg)}}
+@keyframes laugh{50%{transform:translateY(-5px)}}
+@keyframes jump{35%{transform:translateY(-10px) scale(1.2)}}
+@keyframes fume{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes slump{to{transform:rotate(14deg) translateY(8px) scale(.9)}}
+@media(prefers-reduced-motion:reduce){.villain svg{animation:none!important}}
