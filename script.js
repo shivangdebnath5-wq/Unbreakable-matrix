@@ -87,11 +87,18 @@ function showQuestion(){
      <div class="log"></div></div>
      <div class="chin"><i></i><i></i><i></i><span></span></div></div>
    <div class="stand"></div><div class="desk" aria-hidden="true"><div class="pod"><i></i><i></i><i></i><em></em><em></em><span>PWR 87%</span></div><div class="keyboard">${'<b></b>'.repeat(42)}<b class="space"></b></div><div class="pod"><em></em><em></em><i></i><i></i><i></i><span>LINK LOCK</span></div></div>
+   <div class="deck" aria-hidden="true">
+     <div class="unit"><u class="knob"></u><u class="knob k2"></u></div>
+     <div class="unit"><u class="toggle"></u><u class="toggle off"></u><u class="toggle"></u></div>
+     <div class="unit mini">CORE 0${level+1}<br>SYNC ${level*2+num+1}/10</div>
+     <div class="unit"><u class="round"></u><u class="round amber"></u><u class="round"></u></div>
+     <div class="unit mini warnbox">⚠ BREACH<br>WATCH</div>
+     <div class="unit"><u class="vent"></u></div></div>
    <section class="panel console"><div>
      <h2>Level 0${level+1}: ${L.title}</h2><p>${L.attack} ${L.brief}</p>
      <progress max="10" value="${level*2+num}"></progress> Question ${level*2+num+1} of 10
      <h3>${Q.q}</h3><div id="feedback" aria-live="polite"></div></div>
-     <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd> ${o}</button>`).join('')}
+     <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd><span class="lcd">${o}</span></button>`).join('')}
      <button id="submit" disabled>Submit Answer</button></div></section>`;
   log($('.log') ? `QUESTION ${level*2+num+1} LOADED` : '');
   status('PENDING', '', L.taunt, 'Not so fast. Our matrix protocol is online.');
