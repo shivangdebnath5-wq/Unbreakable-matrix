@@ -210,7 +210,6 @@ main{max-width:1240px;padding:6px 40px}
 #submit{margin-top:0;padding:7px}
 #feedback h3{margin:3px 0;font-size:1.05rem}
 #feedback p{font-size:13px;line-height:1.3}
-#feedback p:first-of-type br{display:none}
 #feedback .matrix{font-size:12px;line-height:1.15}
 #retry{padding:4px 16px}
 }
@@ -232,3 +231,55 @@ main{max-width:1240px;padding:6px 40px}
 @keyframes fume{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @keyframes slump{to{transform:rotate(14deg) translateY(8px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.villain svg{animation:none!important}}
+
+/* ===== NOVA OS and machine polish ===== */
+:root{--steel:#59606a;--graphite:#1b1d21}
+.monitor{border-color:#737780;background:radial-gradient(circle,#ddd 0 2px,#333 3px,#0000 4px) 0 0/50% 100%,linear-gradient(145deg,#666b73,#1b1d21 22%,#4a0d25 50%,#1b1d21 78%,#555a62);box-shadow:0 14px 30px #000b,inset 0 0 0 4px #17181c,inset 0 0 0 5px #9f1239}
+.cable{position:absolute;right:100%;top:8%;width:52px;height:84%;fill:none;pointer-events:none;margin-right:18px}
+.cable+.cable{right:auto;left:100%;margin:0 0 0 18px;transform:scaleX(-1)}
+.screen{grid-template-rows:auto 1fr;row-gap:5px;border:1px solid var(--cherry);box-shadow:inset 0 0 24px #000}
+.osbar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:2px 10px;border-radius:6px;background:linear-gradient(#3a3d44,#202227);color:#FFF1F5;font:11px Consolas,monospace}
+.osbar b{margin-right:auto}
+.dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:var(--amber)}
+.threat,.sys{min-height:0;min-width:0;padding:4px 8px;border-radius:8px;background:#0b0306cc;box-shadow:inset 0 1px #fff2}
+.sys{display:flex;flex-direction:column;gap:4px}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mods>span{padding:2px 7px;border-radius:5px;background:var(--graphite);border-left:3px solid var(--sage);font:9px/1.4 Consolas,monospace;color:var(--glass)}
+.mods b{display:block;font-size:11px;color:#FFF1F5}
+.screen .sys .log{flex:1;min-height:0;border:0;padding:0}
+.authbar{height:5px;margin:2px auto;max-width:420px;border-radius:3px;background:var(--graphite)}
+.authbar i{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .6s}
+.segs{display:inline-flex;gap:3px;justify-content:center}
+.segs i{width:12px;height:7px;border-radius:2px;background:var(--steel)}
+.segs i.on{background:var(--ok)}
+.wave{display:flex!important;gap:3px;height:14px;align-items:flex-end}
+.wave i{width:5px;height:100%;background:var(--sage);transform-origin:bottom;animation:pulse 2s infinite}
+.wave i:nth-child(even){height:60%;animation-delay:1s}
+.villain{margin-top:2px}
+.bubble{border-left:4px solid var(--rose);min-height:3em}
+.bubble::after{content:"HACKER";position:absolute;right:8px;top:-7px;padding:0 5px;border-radius:3px;background:var(--cherry);color:#fff;font:700 9px/1.5 Consolas,monospace}
+.screen #you{max-width:480px;margin:3px auto 0;padding:2px 10px;border-radius:8px;border-right:4px solid var(--sage);background:#B8C8AE;color:#17231c;font:600 12px/1.4 "Segoe UI",sans-serif;text-align:right;animation:show .4s .6s both}
+#you b{margin-right:8px;font:700 9px Consolas,monospace;text-transform:uppercase}
+.success .osbar{background:#14532d}.success .dot,.success .wave i{background:var(--ok)}
+.success .mods>span{border-color:var(--ok)}
+.denied .osbar{background:var(--cherry)}.denied .screen{box-shadow:inset 0 0 45px #ff315f77}
+.levels{gap:5px;padding:5px;border-radius:18px;background:linear-gradient(#53575f,#202227);box-shadow:inset 0 1px #fff5,0 4px 10px #0008}
+.levels li{border:1px solid #0000;border-radius:12px;background:#141014;box-shadow:inset 0 2px 5px #000;opacity:.65;transition:.4s}
+.levels .done{background:#10291a}.levels .now{background:var(--wine)}
+#mute{top:12px}
+.unit,.pod{border-radius:8px;border-color:var(--steel);background:linear-gradient(#484c54,#1b1d21)}
+.console{border-radius:14px;background:linear-gradient(160deg,#33363d,#2a0a16 18%,#1d0811);box-shadow:inset 0 1px #fff3,0 12px 26px #000b}
+.novatag{font:13px Consolas,monospace;color:var(--glass);margin:0}
+#overlay{justify-items:center;overflow:auto}
+#overlay .shield{font-size:3.5rem}
+#overlay h1{font-size:clamp(1.8rem,5vw,3rem)}
+@media(min-width:1000px) and (min-height:640px){
+main{padding-inline:64px}
+.screen{height:clamp(200px,34dvh,320px)}
+.screen .sys .log{height:auto}
+.alarm{font-size:clamp(1.4rem,3.8dvh,2.3rem)}
+.threat .tri{display:none}.threat p{font-size:12px}
+}
+@media(max-width:760px){.cable{display:none}}
+@media(prefers-reduced-motion:reduce){.wave i,.screen #you{animation:none}}
+.novatag{margin-bottom:12px}#overlay{background:#10070cfa}
