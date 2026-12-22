@@ -71,6 +71,12 @@ function log(text, cls=''){
 function status(auth, cls, mood, line){
   $('#auth').textContent = auth; $('#auth').className = cls;
   talk('#hack', mood, line);
+  const secured = record.filter(l => l.every(r => r.done)).length, good = cls === 'ok', bad = cls === 'bad';
+  $('#sec').textContent = good ? 'STATUS: VERIFIED' : bad ? 'STATUS: ALERT' : 'STATUS: BREACH';
+  $('#devs').textContent = good ? 'SHIELDED' : 'AT RISK';
+  $('#bars').innerHTML = `${barrier(secured)} ${secured}/5`;
+  $('#fill').style.width = record.flat().filter(r => r.done).length * 10 + '%';
+  $('#you').innerHTML = `<b>You</b> ${pick(good ? REPLY.right : bad ? REPLY.wrong : REPLY.ask)}`;
 }
 
 // ---------- Hacker personality (edit lines here) ----------
@@ -114,6 +120,15 @@ function talk(root, mood, text){
   let i = 0; typing = setInterval(() => { out.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 18);
 }
 
+// ---------- NOVA OS ----------
+const REPLY = {
+  ask:['Our matrix protocol is online.', 'Bring it on. We know our matrices.', 'Scanning the question. Stay calm.'],
+  right:['Another barrier activated. Your plan isn’t working.', 'Keep talking. Your access is still denied.', 'That’s what happens when you underestimate mathematics.'],
+  wrong:['One slip. The system is still ours.', 'Noted. Checking the rule and going again.', 'Laugh now. We read the explanation.']
+};
+const barrier = n => `<span class="segs">${[0,1,2,3,4].map(i => `<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+const cable = '<svg class="cable" viewBox="0 0 60 240" preserveAspectRatio="none" aria-hidden="true"><path d="M60 30C0 40 0 190 60 215" stroke="#59606a" stroke-width="9"/><path d="M60 60C18 80 18 160 60 180" stroke="#9F1239" stroke-width="5"/><path d="M60 100C32 110 32 135 60 145" stroke="#697B70" stroke-width="4"/><g fill="#FFB547"><circle cx="54" cy="30" r="5"/><circle cx="54" cy="215" r="5"/></g></svg>';
+
 // ---------- Gameplay ----------
 function startLevel(){ num = 0; log(`SECURITY BREACH ATTEMPT: ${LEVELS[level].title.toUpperCase()}`, 'bad'); showQuestion(); }
 
@@ -122,15 +137,16 @@ function showQuestion(){
   const nav = LEVELS.map((l,i) => `<li class="${i<level?'done':i===level?'now':''}">0${i+1} ${l.title} ${i<level?'✓':i>level?'🔒':''}</li>`).join('');
   // Workstation: monitor on top, keyboard below it, challenge console in front of the desk
   app.innerHTML = `<ol class="levels">${nav}</ol>
-   <div class="monitor terminal"><div class="screen">
+   <div class="monitor terminal">${cable}${cable}<div class="screen">
+     <div class="osbar"><b>◈ NOVA SECURITY OS</b><span><i class="dot"></i>LINK ACTIVE</span><span>DEVICE NV-07</span><span id="sec"></span></div>
      <div class="threat"><div class="tri" aria-hidden="true"><span>!</span></div><div class="alarm" id="alarm">⚠ SYSTEM HACKED</div><p id="note">Unauthorized access to protected devices</p>
        <div>Protocol MATRIX-0${level+1} | Authentication: <span id="auth"></span></div>
-       <div id="hack"></div></div>
-     <div class="log"></div></div>
+       <div class="authbar" aria-hidden="true"><i id="fill"></i></div><div id="hack"></div><p id="you"></p></div>
+     <div class="sys"><div class="mods"><span>MATRIX PROTOCOL<b>M-0${level+1} ONLINE</b></span><span>DEVICES<b id="devs"></b></span><span>BARRIERS<b id="bars"></b></span><span>CONNECTION<b class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></b></span></div><div class="log"></div></div></div>
      <div class="chin"><i></i><i></i><i></i><span></span></div></div>
    <div class="stand"></div><div class="desk" aria-hidden="true"><div class="pod"><i></i><i></i><i></i><em></em><em></em><span>PWR 87%</span></div><div class="keyboard">${'<b></b>'.repeat(42)}<b class="space"></b></div><div class="pod"><em></em><em></em><i></i><i></i><i></i><span>LINK LOCK</span></div></div>
    <div class="deck" aria-hidden="true">
-     <div class="unit"><u class="knob"></u><u class="knob k2"></u></div>
+     <div class="unit"><u class="knob"></u><u class="knob k2"></u><u class="knob"></u></div>
      <div class="unit"><u class="toggle"></u><u class="toggle off"></u><u class="toggle"></u></div>
      <div class="unit mini">CORE 0${level+1}<br>SYNC ${level*2+num+1}/10</div>
      <div class="unit"><u class="round"></u><u class="round amber"></u><u class="round"></u></div>
@@ -163,14 +179,14 @@ function submit(){
   log(`ANSWER ${'ABCD'[chosen]} SUBMITTED`);
   term.classList.remove('success','denied'); void term.offsetWidth; // restart animation
   if (chosen === Q.answer) {
-    $('#alarm').textContent = 'ACCESS GRANTED ✓'; $('#note').textContent = 'Security barrier activated';
+    $('#alarm').textContent = 'ACCESS GRANTED ✓'; $('#note').textContent = 'AUTHENTICATION VERIFIED';
     r.done = true; beep(880); opts[chosen].classList.add('right'); term.classList.add('success');
     $('#feedback').innerHTML = '<h3 class="ok">ACCESS GRANTED ✓</h3><p>AUTHENTICATION VERIFIED ✓<br>SECURITY BARRIER ACTIVATED<br>Great defending!</p>';
     status('VERIFIED', 'ok', level < 2 ? 'shocked' : 'annoyed', pick(SAY.right[level]));
     log('ANSWER CORRECT. BARRIER ACTIVATED', 'ok');
     setTimeout(next, 2400);
   } else {
-    $('#alarm').textContent = 'ACCESS DENIED ✕'; $('#note').textContent = 'Caution: incorrect response';
+    $('#alarm').textContent = 'ACCESS DENIED ✕'; $('#note').textContent = 'INCORRECT RESPONSE';
     beep(180); opts[chosen].classList.add('wrong'); opts[Q.answer].classList.add('right'); term.classList.add('denied');
     $('#feedback').innerHTML = `<h3 class="bad">ACCESS DENIED ✕</h3><p>INCORRECT RESPONSE</p>
      <p><b>CORRECT ANSWER: ${'ABCD'[Q.answer]}</b> — ${Q.options[Q.answer]}</p><p><b>EXPLANATION:</b> ${Q.why}</p><button id="retry">TRY AGAIN</button>`;
@@ -185,7 +201,7 @@ function next(){
     app.classList.add('fade'); setTimeout(() => { num = 1; showQuestion(); app.classList.remove('fade'); }, 450); return; }
   log(`LEVEL 0${level+1} COMPLETED`, 'ok');
   if (level === 4) return victory();
-  overlay.innerHTML = `<div class="shield">✓</div><h2>LEVEL 0${level+1} COMPLETED</h2><p>${LEVELS[level].title} blocked. Security restored.</p><div id="rant"></div>`;
+  overlay.innerHTML = `<p class="novatag">◈ NOVA SECURITY OS: barrier ${level+1} of 5 secured</p>${barrier(level+1)}<div class="shield">✓</div><h2>LEVEL 0${level+1} COMPLETED</h2><p>${LEVELS[level].title} blocked. Security restored.</p><div id="rant"></div>`;
   overlay.hidden = false;
   talk('#rant', 'annoyed', SAY.level[level]);
   setTimeout(() => { overlay.hidden = true; level++; startLevel(); }, 3000);
@@ -193,7 +209,7 @@ function next(){
 
 // ---------- Ending and analytics ----------
 function victory(){
-  overlay.innerHTML = `<div class="shield">🛡️✓</div><h1>ALL DEVICES SECURED</h1><h2 class="ok">SYSTEM SECURED ✓<br>MISSION COMPLETED</h2>
+  overlay.innerHTML = `<p class="novatag">◈ NOVA SECURITY OS: final confirmation</p>${barrier(5)}<div class="shield">🛡️✓</div><h1>ALL DEVICES SECURED</h1><h2 class="ok">SYSTEM SECURED ✓<br>MISSION COMPLETED</h2>
    <div id="rant"></div><button id="report">View performance report</button>`;
   overlay.hidden = false; beep(990);
   talk('#rant', 'defeated', SAY.win.join(' '));
