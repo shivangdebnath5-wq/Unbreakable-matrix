@@ -8,21 +8,21 @@ const M = r => `<span class="matrix" style="grid-template-columns:repeat(${r[0].
 // answer is the index of the correct option: 0=A, 1=B, 2=C, 3=D
 const col = (a,b) => M([[a],[b]]);
 const LEVELS = [
- {title:'Pattern Breach', attack:'The hacker is scanning your lock grid.', brief:'Decode how the matrix is built.', questions:[
-  {q:'A 3 × 3 lock matrix has a<sub>ij</sub> = 2i − j. What is the sum of all nine elements?', options:['9','18','27','36'], answer:1, why:'Sum of 2i over nine cells is 36. Sum of j is 18. So 36 − 18 = 18.'},
-  {q:'How many 2 × 2 symmetric matrices can be made using only 0s and 1s?', options:['4','6','16','8'], answer:3, why:'Symmetric means the off-diagonal entries match. That leaves 3 free choices: 2³ = 8.'}]},
- {title:'PIN Intrusion', attack:'The hacker has split your PIN into fragments.', brief:'Use equality and transpose to rebuild it.', questions:[
-  {q:M([['x+y',2],[5,'xy']])+' = '+M([[6,2],[5,8]])+' and x > y. Find x − y.', options:['2','4','−2','6'], answer:0, why:'x + y = 6 and xy = 8 give 4 and 2. Since x > y, x − y = 2.'},
-  {q:'A + A<sup>T</sup> = '+M([[4,10],[10,-2]])+' and A − A<sup>T</sup> = '+M([[0,4],[-4,0]])+'. Find A.', options:[M([[4,14],[6,-2]]),M([[2,3],[7,-1]]),M([[2,7],[3,-1]]),M([[2,5],[5,-1]])], answer:2, why:'Add the two equations to get 2A, then divide by 2.'}]},
- {title:'Data Interception', attack:'The hacker has captured an encrypted message.', brief:'Decrypt it and predict the pattern.', questions:[
-  {q:'A secret column P is encrypted as '+M([[2,1],[1,1]])+' P = '+col(23,14)+'. Find P.', options:[col(5,9),col(9,5),col(8,7),col(60,37)], answer:1, why:'If P has entries a and b: 2a + b = 23 and a + b = 14, so a = 9, b = 5.'},
-  {q:'If A = '+M([[1,1],[0,1]])+', find A<sup>10</sup>.', options:[M([[10,10],[0,10]]),M([[1,1],[0,1]]),M([[1,512],[0,1]]),M([[1,10],[0,1]])], answer:3, why:'A² has 2 in the top right, A³ has 3. The pattern gives 10 for A¹⁰.'}]},
- {title:'Firewall Failure', attack:'The hacker is rewriting the firewall rules.', brief:'Use matrix algebra to prove them.', questions:[
-  {q:'A square matrix satisfies A² = A. Simplify (I + A)³ − 7A.', options:['I','A','7A','I − A'], answer:0, why:'(I + A)³ = I + 3A + 3A² + A³ = I + 7A. Subtracting 7A leaves I.'},
-  {q:'A and B are symmetric matrices of the same order. AB − BA is always:', options:['Symmetric','An identity matrix','Skew-symmetric','A diagonal matrix'], answer:2, why:'(AB − BA)<sup>T</sup> = BA − AB = −(AB − BA).'}]},
- {title:'Final System Breach', attack:'The hacker launches the final attack.', brief:'Crack the matrix powers to seal the system.', questions:[
-  {q:'A = '+M([[2,3],[1,2]])+' satisfies A² = kA − I. Find k.', options:['2','3','5','4'], answer:3, why:'A² = '+M([[7,12],[4,7]])+'. Comparing top-right entries: 3k = 12, so k = 4.'},
-  {q:'R = '+M([[0,-1],[1,0]])+'. The final key is R<sup>2027</sup>'+col(3,5)+'. Find it.', options:[col('−5',3),col(5,'−3'),col('−3','−5'),col(3,5)], answer:1, why:'R⁴ = I and 2027 leaves remainder 3 when divided by 4. So apply R three times.'}]}
+ {title:'Pattern Breach', attack:'The hacker is guessing the unlock pattern.', brief:'Lock him out.', questions:[
+  {q:'Grid vs. Factorial: A 3 × 3 lock has 9 dots. Roughly how many valid Android-style patterns exist under standard rules (4–9 dots, no repeats, jump rules)?', options:['9! = 362,880','389,112','Over 10 million','3<sup>9</sup> = 19,683'], answer:1, why:'9! only counts 9-dot permutations without jump rules; standard rules yield 389,112 (~18.6 bits). Why it’s tricky: People guess 9! or “millions.”'},
+  {q:'The “Z” Illusion: A 7-dot “Z” swipe is automatically safer than a 4-dot “L” because it uses more dots.', options:['True','False'], answer:1, why:'Longer helps, but repeating flat (m = 0) and diagonal (m = ±1) lines keeps slope variety low and makes human/smudge guessing much easier.'}]},
+ {title:'PIN Intrusion', attack:'The hacker is attacking the screen lock.', brief:'Check order and slope.', questions:[
+  {q:'Order Matrix Check: In a sequence/order matrix P (rows = steps t, columns = dots v), do 1 → 2 → 3 and 3 → 2 → 1 produce the same matrix?', options:['Yes','No'], answer:1, why:'Order matters, so swapping start and end changes the matrix entries (and the direction of the swipe).'},
+  {q:'Slope Trap: Between two consecutive dots on the grid, what does a vertical swipe up or down have for its slope m = Δy/Δx?', options:['0','1','Undefined (treated as ∞ in slope-class labels)','−1'], answer:2, why:'Δx = 0, so division by zero makes the slope undefined.'}]},
+ {title:'Data Interception', attack:'The hacker is intercepting your swipe data.', brief:'Study the symmetry and slopes.', questions:[
+  {q:'Two Faces, One Lock: Two swipes look completely different on screen, yet your auditor flags them as the “same” in a symmetry check. What happened?', options:['Both use the same number of dots','Both start at the same dot','One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other','Both have the same total length'], answer:2, why:'One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other: same equivalence orbit.'},
+  {q:'The 8-Slope Ceiling: A 9-dot swipe has 8 segments. In Dr. Zye’s complexity model, what is a max-complexity 3 × 3 pattern trying to do?', options:['Use only knight-move slopes','Hit all 8 distinct slope classes with no repeats','Cross the center dot 4 times','Maximize total segment length in pixels'], answer:1, why:'Maximum slope diversity across all 8 segments.'}]},
+ {title:'Firewall Failure', attack:'The hacker is attacking the pattern firewall.', brief:'Count classes and spot bugs.', questions:[
+  {q:'The 296 → 37 Twist: Out of 296 max-complexity 3 × 3 patterns, how many unique patterns remain once you collapse rotations and reflections?', options:['296','74','37','9'], answer:2, why:'37 unique symmetry classes.'},
+  {q:'Dot-Product Catch: In the skit’s AX demo, someone writes (21) + (12) + (33) = 13. What’s the math mistake?', options:['Missing multiplication signs','The total should be 66','The order of addition is wrong','Nothing is wrong'], answer:0, why:'It’s a dot product like 2(1) + 1(2) + 3(3) = 13, not concatenated digits.'}]},
+ {title:'Final System Breach', attack:'The hacker launches a final attempt on all devices.', brief:'Beat the final boss.', questions:[
+  {q:'Beyond 3 × 3: Making a grid bigger (like 4 × 4 or 12 × 12) always makes “fewer slopes than dots” easier to satisfy.', options:['True','False'], answer:1, why:'Counting distinct slopes links to coprime pairs and grows fast; larger grids quickly have more slopes than dots (Dr. Zye notes only select small/odd-side grids stay under).'},
+  {q:'The Security Final Boss: If an attacker has unlimited automated guesses and zero lockout timers, which lock is truly “unbreakable”?', options:['A 37-orbit max-complexity swipe','A 9-dot swipe audited by matrix S','A mirror-flipped “Z” with AX scoring','None of these: math alone can’t beat unlimited brute force without rate limits & cryptography'], answer:3, why:'Matrices and slopes beat human guessers; cooldown lockouts and real cryptography handle machine attacks.'}]}
 ];
 
 // ---------- State (reset on restart) ----------
