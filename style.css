@@ -283,3 +283,6 @@ main{padding-inline:64px}
 @media(max-width:760px){.cable{display:none}}
 @media(prefers-reduced-motion:reduce){.wave i,.screen #you{animation:none}}
 .novatag{margin-bottom:12px}#overlay{background:#10070cfa}
+.lcd.long{font-size:.85rem;line-height:1.25}
+.console small{display:block;font-weight:400;font-size:.75rem}
+.console small .matrix{font-size:.75rem;line-height:1.15}
