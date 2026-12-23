@@ -6,22 +6,23 @@ const M = r => `<span class="matrix" style="grid-template-columns:repeat(${r[0].
 
 // ---------- Question data (edit here) ----------
 // answer is the index of the correct option: 0=A, 1=B, 2=C, 3=D
+const col = (a,b) => M([[a],[b]]);
 const LEVELS = [
- {title:'Pattern Breach', attack:'The hacker is guessing the unlock pattern.', brief:'Use matrix order and elements to lock the pattern.', taunt:'Let’s see how strong your security really is!', questions:[
-  {q:'What is the order of A = '+M([[2,5,7],[1,4,9]])+'?', options:['3 × 2','2 × 3','2 × 2','3 × 3'], answer:1, why:'Order is rows × columns. A has 2 rows and 3 columns.'},
-  {q:'In B = '+M([[3,8],[6,1]])+', find the element b<sub>21</sub>.', options:['8','3','6','1'], answer:2, why:'b21 is in row 2, column 1. That element is 6.'}]},
- {title:'PIN Intrusion', attack:'The hacker is guessing the device PIN.', brief:'Matrix types and equality guard the PIN.', taunt:'I’ve almost got access!', questions:[
-  {q:'What type of matrix is '+M([[5,0],[0,5]])+'?', options:['Scalar matrix','Row matrix','Column matrix','Zero matrix'], answer:0, why:'It is square, has equal diagonal elements and zeros elsewhere.'},
-  {q:'If '+M([['x',3],[4,'y']])+' = '+M([[7,3],[4,2]])+', find x + y.', options:['5','10','7','9'], answer:3, why:'Equal matrices have equal matching elements: x = 7, y = 2, so x + y = 9.'}]},
- {title:'Data Interception', attack:'The hacker is intercepting a fictional authentication message.', brief:'Transpose the data to verify it.', taunt:'Wait... another security barrier?', questions:[
-  {q:'Find the transpose of '+M([[1,2],[3,4]])+'.', options:[M([[4,3],[2,1]]),M([[2,1],[4,3]]),M([[1,3],[2,4]]),M([[3,4],[1,2]])], answer:2, why:'Transpose turns rows into columns. Row (1, 2) becomes the first column.'},
-  {q:'If A has order 3 × 2, what is the order of its transpose?', options:['3 × 2','2 × 3','3 × 3','2 × 2'], answer:1, why:'Transpose swaps rows and columns, so 3 × 2 becomes 2 × 3.'}]},
- {title:'Firewall Failure', attack:'The hacker is disrupting the fictional firewall.', brief:'Rebuild it with addition and scalar multiplication.', taunt:'Why isn’t this working?!', questions:[
-  {q:M([[1,2],[3,4]])+' + '+M([[4,3],[2,1]])+' = ?', options:[M([[5,5],[5,5]]),M([[4,6],[6,4]]),M([[3,1],[1,3]]),M([[5,6],[5,4]])], answer:0, why:'Add matching elements: 1+4, 2+3, 3+2 and 4+1 all equal 5.'},
-  {q:'Find 3 × '+M([[2,0],[1,4]])+'.', options:[M([[5,3],[4,7]]),M([[6,0],[1,4]]),M([[6,3],[3,12]]),M([[6,0],[3,12]])], answer:3, why:'Multiply every element by 3. Zero stays zero.'}]},
- {title:'Final System Breach', attack:'The hacker launches a final attempt on all devices.', brief:'Matrix multiplication seals the system.', taunt:'This is my last chance!', questions:[
-  {q:M([[1,2]])+' × '+M([[3],[4]])+' = ?', options:[M([[7]]),M([[11]]),M([[3,8]]),M([[3],[8]])], answer:1, why:'Row × column: (1 × 3) + (2 × 4) = 11.'},
-  {q:M([[1,2],[0,1]])+' × '+M([[2,0],[1,3]])+' = ?', options:[M([[2,0],[0,3]]),M([[3,2],[1,4]]),M([[4,6],[1,3]]),M([[2,4],[1,5]])], answer:2, why:'Multiply rows by columns: row 1 gives 4 and 6; row 2 gives 1 and 3.'}]}
+ {title:'Pattern Breach', attack:'The hacker is scanning your lock grid.', brief:'Decode how the matrix is built.', questions:[
+  {q:'A 3 × 3 lock matrix has a<sub>ij</sub> = 2i − j. What is the sum of all nine elements?', options:['9','18','27','36'], answer:1, why:'Sum of 2i over nine cells is 36. Sum of j is 18. So 36 − 18 = 18.'},
+  {q:'How many 2 × 2 symmetric matrices can be made using only 0s and 1s?', options:['4','6','16','8'], answer:3, why:'Symmetric means the off-diagonal entries match. That leaves 3 free choices: 2³ = 8.'}]},
+ {title:'PIN Intrusion', attack:'The hacker has split your PIN into fragments.', brief:'Use equality and transpose to rebuild it.', questions:[
+  {q:M([['x+y',2],[5,'xy']])+' = '+M([[6,2],[5,8]])+' and x > y. Find x − y.', options:['2','4','−2','6'], answer:0, why:'x + y = 6 and xy = 8 give 4 and 2. Since x > y, x − y = 2.'},
+  {q:'A + A<sup>T</sup> = '+M([[4,10],[10,-2]])+' and A − A<sup>T</sup> = '+M([[0,4],[-4,0]])+'. Find A.', options:[M([[4,14],[6,-2]]),M([[2,3],[7,-1]]),M([[2,7],[3,-1]]),M([[2,5],[5,-1]])], answer:2, why:'Add the two equations to get 2A, then divide by 2.'}]},
+ {title:'Data Interception', attack:'The hacker has captured an encrypted message.', brief:'Decrypt it and predict the pattern.', questions:[
+  {q:'A secret column P is encrypted as '+M([[2,1],[1,1]])+' P = '+col(23,14)+'. Find P.', options:[col(5,9),col(9,5),col(8,7),col(60,37)], answer:1, why:'If P has entries a and b: 2a + b = 23 and a + b = 14, so a = 9, b = 5.'},
+  {q:'If A = '+M([[1,1],[0,1]])+', find A<sup>10</sup>.', options:[M([[10,10],[0,10]]),M([[1,1],[0,1]]),M([[1,512],[0,1]]),M([[1,10],[0,1]])], answer:3, why:'A² has 2 in the top right, A³ has 3. The pattern gives 10 for A¹⁰.'}]},
+ {title:'Firewall Failure', attack:'The hacker is rewriting the firewall rules.', brief:'Use matrix algebra to prove them.', questions:[
+  {q:'A square matrix satisfies A² = A. Simplify (I + A)³ − 7A.', options:['I','A','7A','I − A'], answer:0, why:'(I + A)³ = I + 3A + 3A² + A³ = I + 7A. Subtracting 7A leaves I.'},
+  {q:'A and B are symmetric matrices of the same order. AB − BA is always:', options:['Symmetric','An identity matrix','Skew-symmetric','A diagonal matrix'], answer:2, why:'(AB − BA)<sup>T</sup> = BA − AB = −(AB − BA).'}]},
+ {title:'Final System Breach', attack:'The hacker launches the final attack.', brief:'Crack the matrix powers to seal the system.', questions:[
+  {q:'A = '+M([[2,3],[1,2]])+' satisfies A² = kA − I. Find k.', options:['2','3','5','4'], answer:3, why:'A² = '+M([[7,12],[4,7]])+'. Comparing top-right entries: 3k = 12, so k = 4.'},
+  {q:'R = '+M([[0,-1],[1,0]])+'. The final key is R<sup>2027</sup>'+col(3,5)+'. Find it.', options:[col('−5',3),col(5,'−3'),col('−3','−5'),col(3,5)], answer:1, why:'R⁴ = I and 2027 leaves remainder 3 when divided by 4. So apply R three times.'}]}
 ];
 
 // ---------- State (reset on restart) ----------
@@ -85,7 +86,7 @@ const SAY = {
   // one list per level: his confidence drops as you climb
   ask:[["Oh, a maths question? Did your team run out of ideas?", "Let’s see if those little matrices can save you.", "I’ve hacked toasters with better security."],
     ["Come on, defender. Even my calculator is getting impatient.", "Guess the PIN all you like. I already am!", "Tick tock. I’m redecorating your files."],
-    ["Fine, transpose it. Turning things around won’t help... right?", "I’m not worried. This is my relaxed typing.", "Rows, columns, whatever. I totally knew that."],
+    ["Fine, use your matrices. It won’t help... right?", "I’m not worried. This is my relaxed typing.", "Rows, columns, whatever. I totally knew that."],
     ["Okay, who taught you this? I just want to talk.", "Please get this one wrong. My reputation needs it.", "Take a break! Defenders deserve naps. Long ones."],
     ["Alright, enough games. I’m taking this system down!", "This is my final attempt. Don’t mess this up for me!", "There’s no way you’re stopping my final breach!"]],
   wrong:["ACCESS DENIED? Wait, that’s supposed to be MY message!", "Ouch. Even the calculator looked disappointed.", "Are you defending the system or helping me break it?", "Bold choice. Wrong, but very bold.", "I’d clap, but I’m busy hacking."],
@@ -156,7 +157,7 @@ function showQuestion(){
      <h2>Level 0${level+1}: ${L.title}</h2><p>${L.attack} ${L.brief}</p>
      <progress max="10" value="${level*2+num}"></progress> Question ${level*2+num+1} of 10
      <h3>${Q.q}</h3><div id="feedback" aria-live="polite"></div></div>
-     <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd><span class="lcd">${o}</span></button>`).join('')}
+     <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd><span class="lcd${o.length > 14 && o[0] !== '<' ? ' long' : ''}">${o}</span></button>`).join('')}
      <button id="submit" disabled>Submit Answer</button></div></section>`;
   log($('.log') ? `QUESTION ${level*2+num+1} LOADED` : '');
   status('PENDING', '', level < 2 ? 'cocky' : 'annoyed', pick(record[level][num].retries ? SAY.retry : SAY.ask[level]));
