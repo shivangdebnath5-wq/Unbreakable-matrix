@@ -7,22 +7,38 @@ const M = r => `<span class="matrix" style="grid-template-columns:repeat(${r[0].
 // ---------- Question data (edit here) ----------
 // answer is the index of the correct option: 0=A, 1=B, 2=C, 3=D
 const col = (a,b) => M([[a],[b]]);
+// ---------- Answer checking for typed answers ----------
+const norm = v => String(v).toLowerCase().replace(/[’']/g,'').replace(/\s+/g,' ').trim();
+const checks = {
+  no: t => !/^(yes|yeah)\b|not different|no difference/.test(t) && /^(no|nope)\b|not (the )?(same|identical|equal)|differ/.test(t),
+  orbit: t => { if (/\b(not|isnt|neither|never)\b[^.]{0,20}(rotat|reflect|mirror|flip)/.test(t)) return false;
+    const rot = /rotat|turned|turning/.test(t), ref = /reflect|mirror|flip/.test(t);
+    return (rot && ref) || ((rot || ref) && /orbit|equivalen|symmetr|same (class|pattern|shape)/.test(t)); },
+  dot: t => !/(not|isnt|arent) (missing|a dot)|nothing (is )?wrong|no mistake/.test(t) &&
+    (/dot.?product/.test(t) || /(miss|forgot|without|omit|left out|no |need|should|lack).*(multipl|times|×)|(multipl|times sign|×).*(miss|omit|left out|forgot|needed)/.test(t) || /2 ?[(×*·x] ?1\)? ?\+ ?1 ?[(×*·x] ?2/.test(t)),
+  n37: t => /^((c\)? )?(37|thirty[- ]?seven)( unique)?( symmetry)?( patterns| classes)?|.*= ?37)\.?$/.test(t)
+};
+const isRight = (Q, v) => typeof v === 'number' ? v === Q.answer : v !== null && checks[Q.check](norm(v));
+const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const show = (Q, v) => v === null ? '—' : typeof v === 'string' ? esc(v) : Q.type === 'tf' || Q.type === 'short' ? Q.options[v] : `${'ABCD'[v]}) ${Q.options[v]}`;
+const model = Q => Q.type === 'text' ? Q.model : Q.type === 'short' ? 'No' : show(Q, Q.answer);
+
 const LEVELS = [
  {title:'Pattern Breach', attack:'The hacker is guessing the unlock pattern.', brief:'Lock him out.', questions:[
-  {q:'Grid vs. Factorial: A 3 × 3 lock has 9 dots. Roughly how many valid Android-style patterns exist under standard rules (4–9 dots, no repeats, jump rules)?', options:['9! = 362,880','389,112','Over 10 million','3<sup>9</sup> = 19,683'], answer:1, why:'9! only counts 9-dot permutations without jump rules; standard rules yield 389,112 (~18.6 bits). Why it’s tricky: People guess 9! or “millions.”'},
-  {q:'The “Z” Illusion: A 7-dot “Z” swipe is automatically safer than a 4-dot “L” because it uses more dots.', options:['True','False'], answer:1, why:'Longer helps, but repeating flat (m = 0) and diagonal (m = ±1) lines keeps slope variety low and makes human/smudge guessing much easier.'}]},
+  {title:'1. Grid vs. Factorial (Multiple Choice)', type:'mcq', q:'A 3 × 3 lock has 9 dots. Roughly how many valid Android-style patterns exist under standard rules (4–9 dots, no repeats, jump rules)?', options:['9! = 362,880','389,112','Over 10 million','3<sup>9</sup> = 19,683'], answer:1, why:`B — 9! only counts 9-dot permutations without jump rules; standard rules yield 389,112 (~18.6 bits).<br>Why it's tricky: People guess 9! or "millions."`},
+  {title:'2. The "Z" Illusion (True / False)', type:'tf', q:'A 7-dot "Z" swipe is automatically safer than a 4-dot "L" because it uses more dots.', options:['TRUE','FALSE'], answer:1, why:'False — Longer helps, but repeating flat (m = 0) and diagonal (m = ±1) lines keeps slope variety low and makes human/smudge guessing much easier.'}]},
  {title:'PIN Intrusion', attack:'The hacker is attacking the screen lock.', brief:'Check order and slope.', questions:[
-  {q:'Order Matrix Check: In a sequence/order matrix P (rows = steps t, columns = dots v), do 1 → 2 → 3 and 3 → 2 → 1 produce the same matrix?', options:['Yes','No'], answer:1, why:'Order matters, so swapping start and end changes the matrix entries (and the direction of the swipe).'},
-  {q:'Slope Trap: Between two consecutive dots on the grid, what does a vertical swipe up or down have for its slope m = Δy/Δx?', options:['0','1','Undefined (treated as ∞ in slope-class labels)','−1'], answer:2, why:'Δx = 0, so division by zero makes the slope undefined.'}]},
+  {title:'3. Order Matrix Check (Short Answer / MCQ)', type:'short', q:'In a sequence/order matrix P (rows = steps t, columns = dots v), do 1 → 2 → 3 and 3 → 2 → 1 produce the same matrix?', options:['Yes','No'], answer:1, check:'no', why:'No — Order matters, so swapping start and end changes the matrix entries (and the direction of the swipe).'},
+  {title:'4. Slope Trap (Multiple Choice)', type:'mcq', q:'Between two consecutive dots on the grid, what does a vertical swipe up or down have for its slope m = ∆y/∆x?', options:['0','1','Undefined (treated as ∞ in slope-class labels)','−1'], answer:2, why:'C — ∆x = 0, so division by zero makes the slope undefined.'}]},
  {title:'Data Interception', attack:'The hacker is intercepting your swipe data.', brief:'Study the symmetry and slopes.', questions:[
-  {q:'Two Faces, One Lock: Two swipes look completely different on screen, yet your auditor flags them as the “same” in a symmetry check. What happened?', options:['Both use the same number of dots','Both start at the same dot','One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other','Both have the same total length'], answer:2, why:'One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other: same equivalence orbit.'},
-  {q:'The 8-Slope Ceiling: A 9-dot swipe has 8 segments. In Dr. Zye’s complexity model, what is a max-complexity 3 × 3 pattern trying to do?', options:['Use only knight-move slopes','Hit all 8 distinct slope classes with no repeats','Cross the center dot 4 times','Maximize total segment length in pixels'], answer:1, why:'Maximum slope diversity across all 8 segments.'}]},
+  {title:'5. Two Faces, One Lock (Concept Check)', type:'text', check:'orbit', q:'Two swipes look completely different on screen, yet your auditor flags them as the "same" in a symmetry check. What happened?', model:'One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other—same equivalence orbit.', why:'One is a rotation (90°, 180°, 270°) or reflection (mirror flip) of the other—same equivalence orbit.'},
+  {title:'6. The 8-Slope Ceiling (Multiple Choice)', type:'mcq', q:"A 9-dot swipe has 8 segments. In Dr. Zye's complexity model, what is a max-complexity 3 × 3 pattern trying to do?", options:['Use only knight-move slopes','Hit all 8 distinct slope classes with no repeats','Cross the center dot 4 times','Maximize total segment length in pixels'], answer:1, why:'B — Maximum slope diversity across all 8 segments.'}]},
  {title:'Firewall Failure', attack:'The hacker is attacking the pattern firewall.', brief:'Count classes and spot bugs.', questions:[
-  {q:'The 296 → 37 Twist: Out of 296 max-complexity 3 × 3 patterns, how many unique patterns remain once you collapse rotations and reflections?', options:['296','74','37','9'], answer:2, why:'37 unique symmetry classes.'},
-  {q:'Dot-Product Catch: In the skit’s AX demo, someone writes (21) + (12) + (33) = 13. What’s the math mistake?', options:['Missing multiplication signs','The total should be 66','The order of addition is wrong','Nothing is wrong'], answer:0, why:'It’s a dot product like 2(1) + 1(2) + 3(3) = 13, not concatenated digits.'}]},
+  {title:'7. The 296 → 37 Twist (Fill-in / MCQ)', type:'fill', check:'n37', q:'Out of 296 max-complexity 3 × 3 patterns, how many unique patterns remain once you collapse rotations and reflections?', options:['296','74','37','9'], answer:2, why:'C — 37 unique symmetry classes.'},
+  {title:'8. Dot-Product Catch (Spot the Bug)', type:'text', check:'dot', q:"In the skit's AX demo, someone writes (21) + (12) + (33) = 13. What's the math mistake?", model:"Missing multiplication signs—it's a dot product like 2(1) + 1(2) + 3(3) = 13, not concatenated digits.", why:"Missing multiplication signs—it's a dot product like 2(1) + 1(2) + 3(3) = 13, not concatenated digits."}]},
  {title:'Final System Breach', attack:'The hacker launches a final attempt on all devices.', brief:'Beat the final boss.', questions:[
-  {q:'Beyond 3 × 3: Making a grid bigger (like 4 × 4 or 12 × 12) always makes “fewer slopes than dots” easier to satisfy.', options:['True','False'], answer:1, why:'Counting distinct slopes links to coprime pairs and grows fast; larger grids quickly have more slopes than dots (Dr. Zye notes only select small/odd-side grids stay under).'},
-  {q:'The Security Final Boss: If an attacker has unlimited automated guesses and zero lockout timers, which lock is truly “unbreakable”?', options:['A 37-orbit max-complexity swipe','A 9-dot swipe audited by matrix S','A mirror-flipped “Z” with AX scoring','None of these: math alone can’t beat unlimited brute force without rate limits & cryptography'], answer:3, why:'Matrices and slopes beat human guessers; cooldown lockouts and real cryptography handle machine attacks.'}]}
+  {title:'9. Beyond 3 × 3 (True / False)', type:'tf', q:'Making a grid bigger (like 4 × 4 or 12 × 12) always makes "fewer slopes than dots" easier to satisfy.', options:['TRUE','FALSE'], answer:1, why:'False — Counting distinct slopes links to coprime pairs and grows fast; larger grids quickly have more slopes than dots (Dr. Zye notes only select small/odd-side grids stay under).'},
+  {title:'10. The Security Final Boss (Multiple Choice)', type:'mcq', q:'If an attacker has unlimited automated guesses and zero lockout timers, which lock is truly "unbreakable"?', options:['A 37-orbit max-complexity swipe','A 9-dot swipe audited by matrix S','A mirror-flipped "Z" with AX scoring',"None of these—math alone can't beat unlimited brute force without rate limits &amp; cryptography"], answer:3, why:'D — Matrices and slopes beat human guessers; cooldown lockouts and real cryptography handle machine attacks.'}]}
 ];
 
 // ---------- State (reset on restart) ----------
@@ -156,45 +172,51 @@ function showQuestion(){
    <section class="panel console"><div>
      <h2>Level 0${level+1}: ${L.title}</h2><p>${L.attack} ${L.brief}</p>
      <progress max="10" value="${level*2+num}"></progress> Question ${level*2+num+1} of 10
-     <h3>${Q.q}</h3><div id="feedback" aria-live="polite"></div></div>
-     <div class="keypad">${Q.options.map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false"><kbd>${'ABCD'[i]}</kbd><span class="lcd${o.length > 14 && o[0] !== '<' ? ' long' : ''}">${o}</span></button>`).join('')}
-     <button id="submit" disabled>Submit Answer</button></div></section>`;
+     <h3><small>${Q.title}</small><br>${Q.q}</h3><div id="feedback" aria-live="polite"></div></div>
+     <div class="keypad ${Q.type}">${Q.type === 'text' || Q.type === 'fill' || Q.type === 'short' ? `<input id="typed" type="text" autocomplete="off" aria-label="Your answer" placeholder="${Q.type === 'fill' ? '> enter a number' : '> type your answer'}">` : ''}${(Q.options || []).map((o,i) => `<button class="option" data-i="${i}" aria-pressed="false">${Q.type === 'mcq' || Q.type === 'fill' ? `<kbd>${'ABCD'[i]}</kbd>` : ''}<span class="lcd${o.length > 14 ? ' long' : ''}">${o}</span></button>`).join('')}
+     <button id="submit" disabled>${Q.type === 'text' ? 'Check Answer' : 'Submit Answer'}</button></div></section>`;
   log($('.log') ? `QUESTION ${level*2+num+1} LOADED` : '');
   status('PENDING', '', level < 2 ? 'cocky' : 'annoyed', pick(record[level][num].retries ? SAY.retry : SAY.ask[level]));
   log('MATRIX PROTOCOL ACTIVATED'); log('AUTHENTICATION PENDING...');
   document.querySelectorAll('.option').forEach(b => b.onclick = () => {
     if (locked) return; chosen = +b.dataset.i;
+    if ($('#typed')) $('#typed').value = '';
     document.querySelectorAll('.option').forEach(x => { x.classList.toggle('sel', x===b); x.setAttribute('aria-pressed', x===b); });
     $('#submit').disabled = false;
   });
   $('#submit').onclick = submit;
+  const box = $('#typed');
+  if (box) {
+    box.oninput = () => { if (locked) return; chosen = box.value.trim() || null; $('#submit').disabled = chosen === null;
+      document.querySelectorAll('.option').forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-pressed', false); }); };
+    box.onkeydown = e => { if (e.key === 'Enter') submit(); };
+  }
 }
 
 function submit(){
   if (locked || chosen === null) return;
   locked = true; $('#submit').disabled = true;
-  const Q = LEVELS[level].questions[num], r = record[level][num];
+  const Q = LEVELS[level].questions[num], r = record[level][num], good = isRight(Q, chosen);
   if (r.first === null) r.first = chosen; // the first attempt is never overwritten
-  const opts = document.querySelectorAll('.option'), term = $('.terminal');
+  const opts = document.querySelectorAll('.option'), term = $('.terminal'), box = $('#typed');
   opts.forEach(b => b.disabled = true);
-  log(`ANSWER ${'ABCD'[chosen]} SUBMITTED`);
+  if (box) { box.disabled = true; if (typeof chosen === 'string') box.classList.add(good ? 'right' : 'wrong'); }
+  if (typeof chosen === 'number') opts[chosen].classList.add(good ? 'right' : 'wrong');
+  if (!good && Q.options) opts[Q.answer].classList.add('right');
+  log(typeof chosen === 'number' && opts[chosen].querySelector('kbd') ? `ANSWER ${'ABCD'[chosen]} SUBMITTED` : 'ANSWER SUBMITTED');
   term.classList.remove('success','denied'); void term.offsetWidth; // restart animation
-  if (chosen === Q.answer) {
-    $('#alarm').textContent = 'ACCESS GRANTED ✓'; $('#note').textContent = 'AUTHENTICATION VERIFIED';
-    r.done = true; beep(880); opts[chosen].classList.add('right'); term.classList.add('success');
-    $('#feedback').innerHTML = '<h3 class="ok">ACCESS GRANTED ✓</h3><p>AUTHENTICATION VERIFIED ✓<br>SECURITY BARRIER ACTIVATED<br>Great defending!</p>';
-    status('VERIFIED', 'ok', level < 2 ? 'shocked' : 'annoyed', pick(SAY.right[level]));
-    log('ANSWER CORRECT. BARRIER ACTIVATED', 'ok');
-    setTimeout(next, 2400);
-  } else {
-    $('#alarm').textContent = 'ACCESS DENIED ✕'; $('#note').textContent = 'INCORRECT RESPONSE';
-    beep(180); opts[chosen].classList.add('wrong'); opts[Q.answer].classList.add('right'); term.classList.add('denied');
-    $('#feedback').innerHTML = `<h3 class="bad">ACCESS DENIED ✕</h3><p>INCORRECT RESPONSE</p>
-     <p><b>CORRECT ANSWER: ${'ABCD'[Q.answer]}</b> — ${Q.options[Q.answer]}</p><p><b>EXPLANATION:</b> ${Q.why}</p><button id="retry">TRY AGAIN</button>`;
-    status('DENIED', 'bad', 'amused', pick(SAY.wrong));
-    log('ANSWER INCORRECT. ACCESS DENIED', 'bad');
-    $('#retry').onclick = () => { r.retries++; showQuestion(); };
-  }
+  if (good) r.done = true;
+  $('#alarm').textContent = good ? 'ACCESS GRANTED ✓' : 'ACCESS DENIED ✕';
+  $('#note').textContent = good ? 'AUTHENTICATION VERIFIED' : 'INCORRECT RESPONSE';
+  beep(good ? 880 : 180); term.classList.add(good ? 'success' : 'denied');
+  $('.console').classList.add('answered');
+  $('#feedback').innerHTML = `<h3 class="${good ? 'ok' : 'bad'}">${good ? 'SUCCESS ✓' : 'ERROR ✕'}</h3>
+    ${good ? '' : `<p><b>CORRECT ANSWER:</b> ${model(Q)}</p>`}<p><b>Answer:</b> ${Q.why}</p>
+    ${good ? '' : '<button id="retry">TRY AGAIN</button> '}<button id="next">CONTINUE ▶</button>`;
+  status(good ? 'VERIFIED' : 'DENIED', good ? 'ok' : 'bad', good ? (level < 2 ? 'shocked' : 'annoyed') : 'amused', pick(good ? SAY.right[level] : SAY.wrong));
+  log(good ? 'ANSWER CORRECT. BARRIER ACTIVATED' : 'ANSWER INCORRECT. ACCESS DENIED', good ? 'ok' : 'bad');
+  if (!good) $('#retry').onclick = () => { r.retries++; showQuestion(); };
+  $('#next').onclick = e => { e.target.disabled = true; if ($('#retry')) $('#retry').disabled = true; next(); };
 }
 
 function next(){
@@ -202,6 +224,8 @@ function next(){
     app.classList.add('fade'); setTimeout(() => { num = 1; showQuestion(); app.classList.remove('fade'); }, 450); return; }
   log(`LEVEL 0${level+1} COMPLETED`, 'ok');
   if (level === 4) return victory();
+  const held = record[level].every(r => r.done);
+  if (!held) { level++; return startLevel(); }
   overlay.innerHTML = `<p class="novatag">◈ NOVA SECURITY OS: barrier ${level+1} of 5 secured</p>${barrier(level+1)}<div class="shield">✓</div><h2>LEVEL 0${level+1} COMPLETED</h2><p>${LEVELS[level].title} blocked. Security restored.</p><div id="rant"></div>`;
   overlay.hidden = false;
   talk('#rant', 'annoyed', SAY.level[level]);
@@ -210,6 +234,11 @@ function next(){
 
 // ---------- Ending and analytics ----------
 function victory(){
+  const secured = record.filter(l => l.every(r => r.done)).length;
+  if (secured < 5) {
+    overlay.innerHTML = `<p class="novatag">◈ NOVA SECURITY OS: final report</p>${barrier(secured)}<h1>MISSION ENDED</h1><h2 class="bad">${secured}/5 BARRIERS SECURED</h2><button id="report">View performance report</button>`;
+    overlay.hidden = false; $('#report').onclick = () => { overlay.hidden = true; dashboard(); }; return;
+  }
   overlay.innerHTML = `<p class="novatag">◈ NOVA SECURITY OS: final confirmation</p>${barrier(5)}<div class="shield">🛡️✓</div><h1>ALL DEVICES SECURED</h1><h2 class="ok">SYSTEM SECURED ✓<br>MISSION COMPLETED</h2>
    <div id="rant"></div><button id="report">View performance report</button>`;
   overlay.hidden = false; beep(990);
@@ -220,7 +249,7 @@ function victory(){
 function dashboard(){
   // Every number below is calculated from the gameplay record
   const flat = record.flatMap((l,i) => l.map((r,j) => ({...r, Q:LEVELS[i].questions[j]})));
-  const right = flat.filter(r => r.first === r.Q.answer).length;
+  const right = flat.filter(r => isRight(r.Q, r.first)).length;
   const done = flat.filter(r => r.done).length;
   const retries = flat.reduce((s,r) => s + r.retries, 0);
   const stat = (v,t) => `<div class="panel"><b>${v}</b>${t}</div>`;
@@ -229,9 +258,9 @@ function dashboard(){
   app.innerHTML = `<h1>Performance report</h1>
    <div class="stats">${stat(10,'Total questions')}${stat(right,'First-attempt correct')}${stat(10-right,'First-attempt incorrect')}${stat(right*10+'%','First-attempt accuracy')}${stat(done,'Eventually completed')}${stat(retries,'Total retries')}</div>
    <h2>First attempts</h2>Correct: ${right}<div class="bar" style="width:${right*10}%"></div>Incorrect: ${10-right}<div class="bar red" style="width:${(10-right)*10}%"></div>
-   <h2>Level-wise (first attempt)</h2>${record.map((l,i) => `<p>${LEVELS[i].title}: ${l.filter((r,j) => r.first===LEVELS[i].questions[j].answer).length}/2</p>`).join('')}
+   <h2>Level-wise (first attempt)</h2>${record.map((l,i) => `<p>${LEVELS[i].title}: ${l.filter((r,j) => isRight(LEVELS[i].questions[j], r.first)).length}/2</p>`).join('')}
    <h2>Question by question</h2><div class="scroll"><table><tr><th>No.</th><th>First answer</th><th>Correct answer</th><th>First attempt</th><th>Retries</th></tr>
-   ${flat.map((r,i) => { const ok = r.first===r.Q.answer; return `<tr><td>${i+1}</td><td>${'ABCD'[r.first]}. ${r.Q.options[r.first]}</td><td>${'ABCD'[r.Q.answer]}. ${r.Q.options[r.Q.answer]}</td><td class="${ok?'ok':'bad'}">${ok?'✓ Correct':'✕ Incorrect'}</td><td>${r.retries}</td></tr>`; }).join('')}</table></div>
+   ${flat.map((r,i) => { const ok = isRight(r.Q, r.first); return `<tr><td>${i+1}</td><td>${show(r.Q, r.first)}</td><td>${model(r.Q)}</td><td class="${ok?'ok':'bad'}">${ok?'✓ Correct':'✕ Incorrect'}</td><td>${r.retries}</td></tr>`; }).join('')}</table></div>
    <h2>Badges</h2><div class="stats">${badges.map(([n,d,got]) => `<div class="panel ${got?'':'locked'}"><h3>${got?'🏅':'🔒'} ${n}</h3>${d}</div>`).join('')}</div>
    <p><button id="restart">RESTART GAME</button></p>`;
   scrollTo(0,0);
