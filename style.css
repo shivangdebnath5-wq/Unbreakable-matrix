@@ -296,3 +296,20 @@ main{padding-inline:64px}
 h3 small{color:var(--pink);font-size:.8em}
 .answered>div:first-child>p,.answered progress{display:none}
 #next{margin-left:6px;padding:4px 16px}
+
+/* ===== Final boss phase ===== */
+.eqs{display:block;font:700 1rem/1.35 Consolas,monospace;color:var(--amber)}
+.boss .monitor{border-color:var(--rose);animation:siege 1.8s ease-in-out infinite}
+.boss .villain{max-width:600px}
+.boss .villain svg{width:clamp(96px,15dvh,136px);filter:drop-shadow(0 0 12px var(--rose));animation:fume .3s 8,menace 2s 2.4s infinite}
+.boss .villain path[fill="#4A0D25"]{fill:#9F1239}
+.boss .levels .now{box-shadow:0 0 16px var(--rose)}
+.boss #you{margin-top:1px}
+.boss #feedback{max-height:34dvh;overflow-y:auto;border:1px solid var(--cherry);border-radius:8px;padding:4px 8px}
+.boss .answered>div:first-child>h3{font-size:.85rem}
+@keyframes siege{50%{box-shadow:0 0 38px var(--rose),inset 0 0 0 4px #17181c}}
+@keyframes menace{50%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.boss .monitor{animation:none}}
+.boss #feedback:empty{display:none}
+.boss .answered>div:first-child>h2,.boss .answered>div:first-child>h3{display:none}
+.boss #feedback{max-height:max(230px,calc(100dvh - 480px))}
